@@ -23,7 +23,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
 
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -2887,6 +2887,9 @@ struct ieee80211_txq {
+@@ -2887,6 +2887,9 @@
   *
   * @IEEE80211_HW_SUPPORTS_TID_CLASS_OFFLOAD: Hardware suports tid calssification offload.
   *
@@ -33,7 +33,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
   * @NUM_IEEE80211_HW_FLAGS: number of hardware flags, used for sizing arrays
   */
  enum ieee80211_hw_flags {
-@@ -2951,6 +2954,7 @@ enum ieee80211_hw_flags {
+@@ -2951,6 +2954,7 @@
  	IEEE80211_HW_SUPPORTS_NSS_OFFLOAD,
  	IEEE80211_HW_SUPPORTS_MESH_NSS_OFFLOAD,
  	IEEE80211_HW_SUPPORTS_TID_CLASS_OFFLOAD,
@@ -43,7 +43,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	NUM_IEEE80211_HW_FLAGS
 --- a/net/mac80211/debugfs.c
 +++ b/net/mac80211/debugfs.c
-@@ -513,6 +513,7 @@ static const char *hw_flag_names[] = {
+@@ -509,6 +509,7 @@
  	FLAG(SUPPORTS_NSS_OFFLOAD),
  	FLAG(SUPPORTS_MESH_NSS_OFFLOAD),
  	FLAG(SUPPORTS_TID_CLASS_OFFLOAD),
@@ -53,7 +53,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -1601,6 +1601,9 @@ int ieee80211_txq_setup_flows(struct iee
+@@ -1601,6 +1601,9 @@
  	bool supp_vht = false;
  	enum nl80211_band band;
  
@@ -63,7 +63,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	ret = fq_init(fq, 4096);
  	if (ret)
  		return ret;
-@@ -1648,6 +1651,9 @@ void ieee80211_txq_teardown_flows(struct
+@@ -1648,6 +1651,9 @@
  {
  	struct fq *fq = &local->fq;
  
@@ -73,7 +73,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	kvfree(local->cvars);
  	local->cvars = NULL;
  
-@@ -1664,7 +1670,8 @@ static bool ieee80211_queue_skb(struct i
+@@ -1664,7 +1670,8 @@
  	struct ieee80211_vif *vif;
  	struct txq_info *txqi;
  
@@ -83,7 +83,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		return false;
  
  	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN)
-@@ -4356,7 +4363,8 @@ void __ieee80211_subif_start_xmit(struct
+@@ -4359,7 +4366,8 @@
  		}
  	}
  
@@ -93,7 +93,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	ieee80211_aggr_check(sdata, sta, skb);
  
  	if (sta) {
-@@ -4712,8 +4720,10 @@ static void ieee80211_8023_xmit(struct i
+@@ -4715,8 +4723,10 @@
  	bool multicast;
  	u8 tid;
  
@@ -106,7 +106,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
  	multicast = is_multicast_ether_addr(ra);
  
-@@ -6434,9 +6444,12 @@ int ieee80211_tx_control_port(struct wip
+@@ -6437,9 +6447,12 @@
  	}
  
  	if (!IS_ERR(sta)) {
@@ -123,7 +123,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		 * for MLO STA, the SA should be the AP MLD address, but
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -4615,6 +4615,9 @@ static int ieee80211_get_txq_stats(struc
+@@ -4605,6 +4605,9 @@
  	struct ieee80211_sub_if_data *sdata;
  	int ret = 0;
  
@@ -135,7 +135,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
 --- a/net/mac80211/main.c
 +++ b/net/mac80211/main.c
-@@ -1003,7 +1003,10 @@ struct ieee80211_hw *ieee80211_alloc_hw_
+@@ -1003,7 +1003,10 @@
  		atomic_set(&local->agg_queue_stop[i], 0);
  	}
  	tasklet_setup(&local->tx_pending_tasklet, ieee80211_tx_pending);
@@ -149,7 +149,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	skb_queue_head_init(&local->skb_queue);
 --- a/net/mac80211/rx.c
 +++ b/net/mac80211/rx.c
-@@ -1588,6 +1588,9 @@ static void sta_ps_start(struct sta_info
+@@ -1588,6 +1588,9 @@
  
  	ieee80211_clear_fast_xmit(sta);
  
@@ -161,7 +161,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		struct txq_info *txqi = to_txq_info(txq);
 --- a/net/mac80211/sta_info.c
 +++ b/net/mac80211/sta_info.c
-@@ -117,15 +117,17 @@ void ieee80211_purge_sta_txqs(struct sta
+@@ -117,15 +117,17 @@
  	struct ieee80211_local *local = sta->sdata->local;
  	int i;
  
@@ -185,7 +185,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	}
  }
  
-@@ -435,7 +437,9 @@ void sta_info_free(struct ieee80211_loca
+@@ -435,7 +437,9 @@
  
  	sta_dbg(sta->sdata, "Destroyed STA %pM\n", sta->sta.addr);
  
@@ -196,7 +196,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	kfree(rcu_dereference_raw(sta->sta.rates));
  #ifdef CPTCFG_MAC80211_MESH
  	kfree(sta->mesh);
-@@ -536,8 +540,6 @@ __sta_info_alloc(struct ieee80211_sub_if
+@@ -536,8 +540,6 @@
  	struct ieee80211_local *local = sdata->local;
  	struct ieee80211_hw *hw = &local->hw;
  	struct sta_info *sta;
@@ -205,7 +205,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	int i;
  
  	sta = kzalloc(sizeof(*sta) + hw->sta_data_size, gfp);
-@@ -610,18 +612,22 @@ __sta_info_alloc(struct ieee80211_sub_if
+@@ -610,18 +612,22 @@
  
  	sta->last_connected = ktime_get_seconds();
  
@@ -237,7 +237,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	}
  
  	if (sta_prepare_rate_control(local, sta, gfp))
-@@ -689,7 +695,8 @@ __sta_info_alloc(struct ieee80211_sub_if
+@@ -689,7 +695,8 @@
  	return sta;
  
  free_txq:
@@ -247,7 +247,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  free:
  	sta_info_free_link(&sta->deflink);
  #ifdef CPTCFG_MAC80211_MESH
-@@ -1722,11 +1729,13 @@ void ieee80211_sta_ps_deliver_wakeup(str
+@@ -1723,11 +1730,13 @@
  	if (!ieee80211_hw_check(&local->hw, AP_LINK_PS))
  		drv_sta_notify(local, sdata, STA_NOTIFY_AWAKE, &sta->sta);
  
@@ -265,7 +265,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	}
  
  	skb_queue_head_init(&pending);
-@@ -2141,6 +2150,9 @@ ieee80211_sta_ps_deliver_response(struct
+@@ -2142,6 +2151,9 @@
  		 * TIM recalculation.
  		 */
  
@@ -275,7 +275,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  		for (tid = 0; tid < ARRAY_SIZE(sta->sta.txq); tid++) {
  			if (!sta->sta.txq[tid] ||
  			    !(driver_release_tids & BIT(tid)) ||
-@@ -2575,7 +2587,7 @@ static void sta_set_tidstats(struct sta_
+@@ -2576,7 +2588,7 @@
  		tidstats->tx_msdu_failed = sta->deflink.status_stats.msdu_failed[tid];
  	}
  
@@ -286,7 +286,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
 --- a/net/mac80211/debugfs_sta.c
 +++ b/net/mac80211/debugfs_sta.c
-@@ -156,6 +156,9 @@ static ssize_t sta_aqm_read(struct file
+@@ -156,6 +156,9 @@
  		       bufsz + buf - p,
  		       "tid ac backlog-bytes backlog-packets new-flows drops marks overlimit collisions tx-bytes tx-packets flags\n");
  
@@ -296,7 +296,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	for (i = 0; i < ARRAY_SIZE(sta->sta.txq); i++) {
  		if (!sta->sta.txq[i])
  			continue;
-@@ -180,6 +183,7 @@ static ssize_t sta_aqm_read(struct file
+@@ -180,6 +183,7 @@
  			       test_bit(IEEE80211_TXQ_DIRTY, &txqi->flags) ? " DIRTY" : "");
  	}
  
@@ -306,7 +306,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  
 --- a/net/mac80211/mesh.c
 +++ b/net/mac80211/mesh.c
-@@ -817,7 +817,8 @@ bool ieee80211_mesh_xmit_fast(struct iee
+@@ -820,7 +820,8 @@
  	if (!skb)
  		return true;
  
@@ -318,7 +318,7 @@ Signed-off-by: Yuvasree Sivasankaran <quic_ysivasan@quicinc.com>
  	if ((meshhdr->flags & MESH_FLAGS_AE) == MESH_FLAGS_AE_A5_A6) {
 --- a/net/mac80211/util.c
 +++ b/net/mac80211/util.c
-@@ -470,10 +470,8 @@ static void __ieee80211_wake_queue(struc
+@@ -470,10 +470,8 @@
  	 * release someone's lock, but it is fine because all the callers of
  	 * __ieee80211_wake_queue call it right before releasing the lock.
  	 */

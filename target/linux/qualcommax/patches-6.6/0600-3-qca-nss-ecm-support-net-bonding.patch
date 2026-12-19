@@ -8,7 +8,7 @@
  
  DEFINE_STATIC_KEY_FALSE(bond_bcast_neigh_enabled);
  
-@@ -5989,6 +5990,11 @@
+@@ -5995,6 +5996,11 @@
  	if (bond->wq)
  		destroy_workqueue(bond->wq);
  
@@ -20,7 +20,7 @@
  	free_percpu(bond->rr_tx_counter);
  }
  
-@@ -6545,6 +6551,13 @@
+@@ -6551,6 +6557,13 @@
  
  	bond_work_init_all(bond);
  
@@ -36,7 +36,7 @@
  	return res;
 --- a/include/net/bonding.h
 +++ b/include/net/bonding.h
-@@ -263,6 +263,7 @@ struct bonding {
+@@ -266,6 +266,7 @@
  	struct mutex ipsec_lock;
  #endif /* CONFIG_XFRM_OFFLOAD */
  	struct bpf_prog *xdp_prog;

@@ -1,6 +1,6 @@
 --- a/include/linux/if_pppox.h
 +++ b/include/linux/if_pppox.h
-@@ -36,6 +36,7 @@ struct pptp_opt {
+@@ -36,6 +36,7 @@
  	u32 ack_sent, ack_recv;
  	u32 seq_sent, seq_recv;
  	int ppp_flags;
@@ -8,7 +8,7 @@
  };
  #include <net/sock.h>
  
-@@ -100,8 +101,40 @@ struct pppoe_channel_ops {
+@@ -100,8 +101,40 @@
  	int (*get_addressing)(struct ppp_channel *, struct pppoe_opt *);
  };
  
@@ -51,7 +51,7 @@
  #endif /* !(__LINUX_IF_PPPOX_H) */
 --- a/drivers/net/ppp/ppp_generic.c
 +++ b/drivers/net/ppp/ppp_generic.c
-@@ -3766,6 +3766,28 @@
+@@ -3767,6 +3767,28 @@
  			   READ_ONCE(dev->stats.rx_dropped) + rx_dropped);
  }
  
@@ -82,7 +82,7 @@
   */
 --- a/include/linux/ppp_channel.h
 +++ b/include/linux/ppp_channel.h
-@@ -161,6 +164,7 @@ extern int ppp_hold_channels(struct net_
+@@ -122,6 +122,7 @@
  /* Test if ppp xmit lock is locked */
  extern bool ppp_is_xmit_locked(struct net_device *dev);
  
@@ -92,7 +92,7 @@
  
 --- a/drivers/net/ppp/pptp.c
 +++ b/drivers/net/ppp/pptp.c
-@@ -50,6 +50,8 @@ static struct proto pptp_sk_proto __read
+@@ -50,6 +50,8 @@
  static const struct ppp_channel_ops pptp_chan_ops;
  static const struct proto_ops pptp_ops;
  
@@ -101,7 +101,7 @@
  static struct pppox_sock *lookup_chan(u16 call_id, __be32 s_addr)
  {
  	struct pppox_sock *sock;
-@@ -91,6 +93,79 @@ static int lookup_chan_dst(u16 call_id,
+@@ -91,6 +93,79 @@
  	return i < MAX_CALLID;
  }
  
@@ -181,7 +181,7 @@
  static int add_chan(struct pppox_sock *sock,
  		    struct pptp_addr *sa)
  {
-@@ -136,7 +211,7 @@ static struct rtable *pptp_route_output(
+@@ -136,7 +211,7 @@
  	struct net *net;
  
  	net = sock_net(sk);
@@ -190,7 +190,7 @@
  			   RT_SCOPE_UNIVERSE, IPPROTO_GRE, 0,
  			   po->proto.pptp.dst_addr.sin_addr.s_addr,
  			   po->proto.pptp.src_addr.sin_addr.s_addr,
-@@ -161,8 +236,11 @@ static int pptp_xmit(struct ppp_channel
+@@ -161,8 +236,11 @@
  	__u32 seq_recv;
  	struct rtable *rt;
  	struct net_device *tdev;
@@ -202,7 +202,7 @@
  
  	if (sk_pppox(po)->sk_state & PPPOX_DEAD)
  		goto tx_drop;
-@@ -260,7 +338,32 @@ static int pptp_xmit(struct ppp_channel
+@@ -260,7 +338,32 @@
  	ip_select_ident(net, skb, NULL);
  	ip_send_check(iph);
  
@@ -236,7 +236,7 @@
  	return 1;
  
  tx_error:
-@@ -318,6 +421,13 @@ static int pptp_rcv_core(struct sock *sk
+@@ -318,6 +421,13 @@
  		goto drop;
  
  	payload = skb->data + headersize;
@@ -250,7 +250,7 @@
  	/* check for expected sequence number */
  	if (seq < opt->seq_recv + 1 || WRAPPED(opt->seq_recv, seq)) {
  		if ((payload[0] == PPP_ALLSTATIONS) && (payload[1] == PPP_UI) &&
-@@ -375,6 +485,7 @@ static int pptp_rcv(struct sk_buff *skb)
+@@ -375,6 +485,7 @@
  	if (po) {
  		skb_dst_drop(skb);
  		nf_reset_ct(skb);
@@ -258,7 +258,7 @@
  		return sk_receive_skb(sk_pppox(po), skb, 0);
  	}
  drop:
-@@ -477,7 +588,7 @@ static int pptp_connect(struct socket *s
+@@ -478,7 +589,7 @@
  
  	opt->dst_addr = sp->sa_addr.pptp;
  	sk->sk_state |= PPPOX_CONNECTED;
@@ -267,7 +267,7 @@
   end:
  	release_sock(sk);
  	return error;
-@@ -607,9 +718,169 @@ static int pptp_ppp_ioctl(struct ppp_cha
+@@ -608,9 +719,169 @@
  	return err;
  }
  

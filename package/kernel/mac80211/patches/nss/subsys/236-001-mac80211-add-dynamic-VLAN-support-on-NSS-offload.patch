@@ -24,7 +24,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
 
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -2227,6 +2227,8 @@ enum ieee80211_key_flags {
+@@ -2227,6 +2227,8 @@
   * @tx_pn: PN used for TX keys, may be used by the driver as well if it
   *	needs to do software PN assignment by itself (e.g. due to TSO)
   * @flags: key flags, see &enum ieee80211_key_flags.
@@ -33,7 +33,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
   * @keyidx: the key index (0-3)
   * @keylen: key material length
   * @key: key material. For ALG_TKIP the key is encoded as a 256-bit (32 byte)
-@@ -2246,6 +2248,7 @@ struct ieee80211_key_conf {
+@@ -2246,6 +2248,7 @@
  	u8 hw_key_idx;
  	s8 keyidx;
  	u16 flags;
@@ -43,7 +43,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	u8 key[];
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -554,6 +554,7 @@ static int ieee80211_add_key(struct wiph
+@@ -554,6 +554,7 @@
  		break;
  	case NL80211_IFTYPE_AP:
  	case NL80211_IFTYPE_AP_VLAN:
@@ -53,7 +53,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  			key->conf.flags |= IEEE80211_KEY_FLAG_RX_MGMT;
 --- a/net/mac80211/driver-ops.c
 +++ b/net/mac80211/driver-ops.c
-@@ -141,7 +141,11 @@ int drv_sta_state(struct ieee80211_local
+@@ -141,7 +141,11 @@
  	might_sleep();
  	lockdep_assert_wiphy(local->hw.wiphy);
  
@@ -66,10 +66,10 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	if (!check_sdata_in_driver(sdata))
  		return -EIO;
  
-@@ -506,7 +510,10 @@ int drv_set_key(struct ieee80211_local *
+@@ -505,7 +509,10 @@
  	might_sleep();
  	lockdep_assert_wiphy(local->hw.wiphy);
-
+ 
 -	sdata = get_bss_sdata(sdata);
 +	if (!(sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
 +	      ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD)))
@@ -77,10 +77,10 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
 +
  	if (!check_sdata_in_driver(sdata))
  		return -EIO;
-
+ 
 --- a/net/mac80211/driver-ops.h
 +++ b/net/mac80211/driver-ops.h
-@@ -474,7 +474,9 @@ static inline int drv_sta_add(struct iee
+@@ -474,7 +474,9 @@
  	might_sleep();
  	lockdep_assert_wiphy(local->hw.wiphy);
  
@@ -91,10 +91,10 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	if (!check_sdata_in_driver(sdata))
  		return -EIO;
  
-@@ -519,7 +521,10 @@ static inline void drv_vif_add_debugfs(s
+@@ -515,7 +517,10 @@
  	    WARN_ON(!sdata->vif.debugfs_dir))
  		return;
-
+ 
 -	sdata = get_bss_sdata(sdata);
 +	if (!(sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
 +	      ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD)))
@@ -105,7 +105,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  
 --- a/net/mac80211/key.c
 +++ b/net/mac80211/key.c
-@@ -160,7 +160,8 @@ static int ieee80211_key_enable_hw_accel
+@@ -160,7 +160,8 @@
  	if (sta && !sta->uploaded)
  		goto out_unsupported;
  
@@ -115,7 +115,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		/*
  		 * The driver doesn't know anything about VLAN interfaces.
  		 * Hence, don't send GTKs for VLAN interfaces to the driver.
-@@ -612,6 +613,8 @@ ieee80211_key_alloc(u32 cipher, int idx,
+@@ -612,6 +613,8 @@
  	 */
  	key->conf.flags = 0;
  	key->flags = 0;
@@ -126,7 +126,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  	key->conf.cipher = cipher;
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -4678,16 +4678,25 @@ static void ieee80211_8023_xmit(struct i
+@@ -4684,16 +4684,25 @@
  				struct ieee80211_key *key, struct sk_buff *skb)
  {
  	struct ieee80211_tx_info *info;
@@ -154,7 +154,7 @@ Signed-off-by: Sathishkumar Muruganandam <murugana@codeaurora.org>
  		goto out_free;
 --- a/net/mac80211/iface.c
 +++ b/net/mac80211/iface.c
-@@ -1441,6 +1441,13 @@ int ieee80211_do_open(struct wireless_de
+@@ -1423,6 +1423,13 @@
  			ieee80211_set_vif_encap_ops(sdata);
  		} else {
  			netif_carrier_off(dev);

@@ -73,7 +73,7 @@
  		case AD_MUX_COLLECTING_DISTRIBUTING:
  			port->actor_oper_port_state |= LACP_STATE_COLLECTING;
  			port->actor_oper_port_state |= LACP_STATE_DISTRIBUTING;
-@@ -2069,6 +2127,7 @@
+@@ -2070,6 +2128,7 @@
  	struct aggregator *aggregator = rcu_dereference(port->aggregator);
  
  	if (aggregator->is_active) {
@@ -81,7 +81,7 @@
  		slave_dbg(port->slave->bond->dev, port->slave->dev,
  			  "Enabling port %d (LAG %d)\n",
  			  port->actor_port_number,
-@@ -2076,6 +2135,16 @@
+@@ -2077,6 +2136,16 @@
  		__enable_port(port);
  		/* Slave array needs update */
  		*update_slave_arr = true;
@@ -98,7 +98,7 @@
  	}
  }
  
-@@ -2839,6 +2908,104 @@
+@@ -2840,6 +2909,104 @@
  	return ret;
  }
  
@@ -205,7 +205,7 @@
  {
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -288,6 +288,21 @@ const char *bond_mode_name(int mode)
+@@ -290,6 +290,21 @@
  	return names[mode];
  }
  
@@ -227,7 +227,7 @@
  /**
   * bond_dev_queue_xmit - Prepare skb for xmit.
   *
-@@ -1241,6 +1257,23 @@
+@@ -1242,6 +1257,23 @@
  			if (BOND_MODE(bond) == BOND_MODE_8023AD)
  				bond_3ad_handle_link_change(new_active, BOND_LINK_UP);
  
@@ -251,7 +251,7 @@
  			if (bond_is_lb(bond))
  				bond_alb_handle_link_change(bond, new_active, BOND_LINK_UP);
  		} else {
-@@ -1886,6 +1919,7 @@
+@@ -1851,6 +1883,7 @@
  	const struct net_device_ops *slave_ops = slave_dev->netdev_ops;
  	struct slave *new_slave = NULL, *prev_slave;
  	struct sockaddr_storage ss;
@@ -259,7 +259,7 @@
  	int link_reporting;
  	int res = 0, i;
  
-@@ -2353,6 +2387,15 @@
+@@ -2326,6 +2359,15 @@
  		   bond_is_active_slave(new_slave) ? "an active" : "a backup",
  		   new_slave->link != BOND_LINK_DOWN ? "an up" : "a down");
  
@@ -275,7 +275,7 @@
  	/* enslave is successful */
  	bond_queue_slave_event(new_slave);
  	return 0;
-@@ -2418,7 +2461,16 @@
+@@ -2391,6 +2433,15 @@
  		}
  	}
  
@@ -291,8 +291,7 @@
  	return res;
  }
  
- /* Try to release the slave device <slave> from the bond device <master>
-@@ -2439,6 +2491,7 @@
+@@ -2412,6 +2463,7 @@
  	struct bonding *bond = netdev_priv(bond_dev);
  	struct slave *slave, *oldcurrent;
  	struct sockaddr_storage ss;
@@ -300,7 +299,7 @@
  	int old_flags = bond_dev->flags;
  	netdev_features_t old_features = bond_dev->features;
  
-@@ -2461,6 +2514,15 @@
+@@ -2434,6 +2486,15 @@
  
  	bond_set_slave_inactive_flags(slave, BOND_SLAVE_NOTIFY_NOW);
  
@@ -316,7 +315,7 @@
  	bond_sysfs_slave_del(slave);
  
  	/* recompute stats just before removing the slave */
-@@ -2789,6 +2851,8 @@
+@@ -2761,6 +2822,8 @@
  	struct slave *slave, *primary, *active;
  	bool do_failover = false;
  	struct list_head *iter;
@@ -325,7 +324,7 @@
  
  	ASSERT_RTNL();
  
-@@ -2828,6 +2892,12 @@
+@@ -2800,6 +2863,12 @@
  				bond_set_active_slave(slave);
  			}
  
@@ -338,7 +337,7 @@
  			slave_info(bond->dev, slave->dev, "link status definitely up, %u Mbps %s duplex\n",
  				   slave->speed == SPEED_UNKNOWN ? 0 : slave->speed,
  				   slave->duplex ? "full" : "half");
-@@ -2882,7 +2952,17 @@
+@@ -2854,6 +2923,16 @@
  		unblock_netpoll_tx();
  	}
  
@@ -355,15 +354,14 @@
  	bond_set_carrier(bond);
  }
  
- /* bond_mii_monitor
-@@ -4131,9 +4211,220 @@
+@@ -4104,9 +4183,220 @@
  		return 0;
  
  	ep = (struct ethhdr *)(data + mhoff);
 -	return ep->h_dest[5] ^ ep->h_source[5] ^ be16_to_cpu(ep->h_proto);
 +	return ep->h_dest[5] ^ ep->h_source[5]; /* QCA NSS ECM bonding support */	
-+}
-+
+ }
+ 
 +/* QCA NSS ECM bonding support - Start */
 +/* Extract the appropriate headers based on bond's xmit policy */
 +static bool bond_flow_dissect_without_skb(struct bonding *bond,
@@ -397,8 +395,8 @@
 +		fk->ports.ports = *layer4hdr;
 +
 +	return true;
- }
- 
++}
++
 +/* bond_xmit_hash_without_skb - Applies load balancing algorithm for a packet,
 + * to calculate hash for a given set of L2/L3 addresses. Does not
 + * calculate egress interface.
@@ -578,7 +576,7 @@
  static bool bond_flow_ip(struct sk_buff *skb, struct flow_keys *fk, const void *data,
  			 int hlen, __be16 l2_proto, int *nhoff, int *ip_proto, bool l34)
  {
-@@ -5306,15 +5597,18 @@
+@@ -5284,15 +5574,18 @@
  				     struct net_device *dev)
  {
  	struct bonding *bond = netdev_priv(dev);
@@ -604,7 +602,7 @@
  }
  
  /* in broadcast mode, we send everything to all or usable slave interfaces.
-@@ -5577,9 +5871,9 @@
+@@ -5555,9 +5848,9 @@
  	case BOND_MODE_8023AD:
  		if (bond_should_broadcast_neighbor(skb, dev))
  			return bond_xmit_broadcast(skb, dev, false);
@@ -618,7 +616,7 @@
  	case BOND_MODE_ALB:
 --- a/include/net/bond_3ad.h
 +++ b/include/net/bond_3ad.h
-@@ -308,5 +308,11 @@ void bond_3ad_update_lacp_active(struct
+@@ -309,5 +309,11 @@
  void bond_3ad_update_ad_actor_settings(struct bonding *bond);
  int bond_3ad_stats_fill(struct sk_buff *skb, struct bond_3ad_stats *stats);
  size_t bond_3ad_stats_size(void);
